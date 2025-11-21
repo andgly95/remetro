@@ -7,5 +7,5 @@ edition = "2024"
 embedded-graphics = "0.8.1"
 embedded-graphics-simulator = "0.8.0"
 metro-render = { path = "../metro-render" }
-sdl2 = { version = "0.38.0", features = ["bundled"] }
+sdl2 = "0.38.0"
 u8g2-fonts = "0.7.2"
