@@ -20,6 +20,7 @@ extern crate alloc;
 mod provisioning;
 mod ble_service;
 mod ble_task;
+mod wifi_task;
 
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
@@ -75,7 +76,14 @@ async fn main(spawner: Spawner) -> ! {
     let ble_stack = trouble_host::new(ble_controller, &mut resources);
 
     // TODO: Spawn BLE provisioning task
-    // spawner.spawn(ble_task::ble_task(ble_stack)).ok();
+    // Once ble_task.rs is fully implemented with trouble-host 0.5.0 API:
+    // spawner.spawn(ble_task::ble_provisioning_task()).ok();
+
+    // TODO: Spawn WiFi task
+    // spawner.spawn(wifi_task::wifi_task()).ok();
+
+    // TODO: After WiFi connects, spawn train data fetcher task
+    // spawner.spawn(train_data_task()).ok();
 
     // Configure HUB75 display pins
     let pins = Hub75Pins16 {

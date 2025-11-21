@@ -23,7 +23,7 @@ pub struct ProvisioningConfig {
 }
 
 impl ProvisioningConfig {
-    pub fn new() -> Self {
+    pub const fn new() -> Self {
         Self {
             ssid: heapless::String::new(),
             password: heapless::String::new(),
