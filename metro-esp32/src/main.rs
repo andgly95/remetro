@@ -17,6 +17,10 @@ use u8g2_fonts::{Font, FontRenderer};
 
 extern crate alloc;
 
+mod provisioning;
+mod ble_service;
+mod ble_task;
+
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
     loop {}
@@ -63,11 +67,15 @@ async fn main(spawner: Spawner) -> ! {
         esp_radio::wifi::new(&radio_init, peripherals.WIFI, Default::default())
             .expect("Failed to initialize WiFi");
 
+    // Initialize BLE for provisioning
     let transport = BleConnector::new(&radio_init, peripherals.BT, Default::default()).unwrap();
     let ble_controller = ExternalController::<_, 20>::new(transport);
     let mut resources: HostResources<DefaultPacketPool, CONNECTIONS_MAX, L2CAP_CHANNELS_MAX> =
         HostResources::new();
-    let _ble_stack = trouble_host::new(ble_controller, &mut resources);
+    let ble_stack = trouble_host::new(ble_controller, &mut resources);
+
+    // TODO: Spawn BLE provisioning task
+    // spawner.spawn(ble_task::ble_task(ble_stack)).ok();
 
     // Configure HUB75 display pins
     let pins = Hub75Pins16 {
