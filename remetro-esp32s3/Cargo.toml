@@ -24,10 +24,20 @@ experimental = ["esp-idf-svc/experimental"]
 
 [dependencies]
 log = "0.4"
-# esp-idf-svc = "0.51"
 
-# --- Optional Embassy Integration ---
-esp-idf-svc = { version = "0.51", features = ["critical-section", "embassy-time-driver", "embassy-sync"] }
+# ESP-IDF Services - WiFi, BLE, NVS, etc.
+esp-idf-svc = { version = "0.51", features = [
+    "critical-section",
+    "embassy-time-driver",
+    "embassy-sync",
+    "alloc",
+] }
+
+# ESP-IDF HAL for hardware access
+esp-idf-hal = "0.45"
+
+# For async support (optional, for future use)
+# embassy-executor = { version = "0.7", features = ["executor-thread", "arch-std"] }
 
 # If you enable embassy-time-driver, you MUST also add one of:
 
