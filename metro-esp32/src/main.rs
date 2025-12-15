@@ -1,7 +1,6 @@
 #![no_std]
 #![no_main]
 
-use bt_hci::controller::ExternalController;
 use embassy_executor::Spawner;
 use esp_hal::clock::CpuClock;
 use esp_hal::gpio::Pin;
@@ -10,9 +9,7 @@ use esp_hal::timer::timg::TimerGroup;
 use esp_hub75::framebuffer::plain::DmaFrameBuffer;
 use esp_hub75::framebuffer::{compute_frame_count, compute_rows};
 use esp_hub75::{Hub75, Hub75Pins16};
-use esp_radio::ble::controller::BleConnector;
 use metro_render::scene::train_predictions::{TrainPrediction, TrainPredictions};
-use trouble_host::prelude::*;
 use u8g2_fonts::{Font, FontRenderer};
 
 extern crate alloc;
@@ -24,17 +21,13 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
-// Display configuration
-const ROWS: usize = 32;
-const COLS: usize = 128;
-const BITS: u8 = 4;
+// Display configuration for 3x 64x64 panels (192x64 total)
+const ROWS: usize = 64;
+const COLS: usize = 192;
+const BITS: u8 = 2;  // 2-bit color to fit in memory
 const NROWS: usize = compute_rows(ROWS);
 const FRAME_COUNT: usize = compute_frame_count(BITS);
 type FBType = DmaFrameBuffer<ROWS, COLS, NROWS, BITS, FRAME_COUNT>;
-
-// BLE configuration
-const CONNECTIONS_MAX: usize = 1;
-const L2CAP_CHANNELS_MAX: usize = 1;
 
 pub struct MetroFont;
 impl Font for MetroFont {
@@ -43,7 +36,7 @@ impl Font for MetroFont {
 }
 
 #[esp_rtos::main]
-async fn main(spawner: Spawner) -> ! {
+async fn main(_spawner: Spawner) -> ! {
     // Initialize ESP32 hardware
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
@@ -57,19 +50,7 @@ async fn main(spawner: Spawner) -> ! {
     let timg0 = TimerGroup::new(peripherals.TIMG0);
     esp_rtos::start(timg0.timer0);
 
-    // Initialize radio (WiFi and BLE)
-    let radio_init = esp_radio::init().expect("Failed to initialize radio");
-    let (_wifi_controller, _interfaces) =
-        esp_radio::wifi::new(&radio_init, peripherals.WIFI, Default::default())
-            .expect("Failed to initialize WiFi");
-
-    let transport = BleConnector::new(&radio_init, peripherals.BT, Default::default()).unwrap();
-    let ble_controller = ExternalController::<_, 20>::new(transport);
-    let mut resources: HostResources<DefaultPacketPool, CONNECTIONS_MAX, L2CAP_CHANNELS_MAX> =
-        HostResources::new();
-    let _ble_stack = trouble_host::new(ble_controller, &mut resources);
-
-    // Configure HUB75 display pins
+    // Configure HUB75 display pins for Matrix Portal S3
     let pins = Hub75Pins16 {
         red1: peripherals.GPIO42.degrade(),
         blu1: peripherals.GPIO40.degrade(),
@@ -125,9 +106,6 @@ async fn main(spawner: Spawner) -> ! {
     // Render the metro sign
     let mut scene = TrainPredictions { predictions, font };
     scene.render(&mut fb);
-
-    // Future: spawn tasks for WiFi/BLE data updates
-    let _ = spawner;
 
     // Display loop
     loop {

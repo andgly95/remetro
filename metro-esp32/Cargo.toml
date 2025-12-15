@@ -36,7 +36,7 @@ critical-section = "1.2.0"
 static_cell = "2.1.1"
 
 # Display and graphics
-esp-hub75 = { version = "0.7.0", features = ["esp32s3"] }
+esp-hub75 = { version = "0.7.0", features = ["esp32s3", "invert-blank"] }
 embedded-graphics = "0.8.1"
 metro-render = { path = "../metro-render" }
 u8g2-fonts = "0.7.2"
